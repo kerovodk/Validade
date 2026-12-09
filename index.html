@@ -77,9 +77,7 @@ button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px
 <header class="top"><div class="in">
   <div class="hd">
     <div><h1>Controle de validade</h1><p>Bambolê – Embalagens &amp; Festas</p></div>
-    <label class="who">Quem está usando:
-      <select id="who"><option value="">Escolher…</option><option>Mica</option><option>Kesia</option><option>Ana</option><option>Adriana</option><option>Outra pessoa</option></select>
-    </label>
+    <input type="hidden" id="who">
   </div>
   <div class="btns">
     <button class="big" id="addBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>Novo</button>
@@ -146,7 +144,7 @@ main{max-width:1240px;margin:auto;padding:18px max(4vw,16px) 60px}
 <main>
   <div class="tools">
     <input id="q" type="search" enterkeyhint="search" placeholder="Buscar produto…" aria-label="Buscar">
-    <select id="fcat" aria-label="Categoria"><option value="">Todas</option></select>
+    <select id="fcat" aria-label="Categoria" hidden><option value="">Todas</option></select>
   </div>
   <p class="hint" id="status">Carregando a planilha…</p>
   <div id="home"><div class="empty">Carregando…</div></div>
@@ -172,7 +170,7 @@ main{max-width:1240px;margin:auto;padding:18px max(4vw,16px) 60px}
  .acts button{min-height:44px;flex:1 1 auto}
  .lot b{font-size:22px}
 }
-.stp{display:flex;gap:6px}.stp input{text-align:center}
+.stp{display:flex;gap:6px;max-width:260px}.stp input{text-align:center}
 .stp button{width:48px;padding:0;flex:none;background:var(--bg);border:2px solid var(--line);font-size:22px;min-height:48px}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .shh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
@@ -198,7 +196,13 @@ form{display:grid;gap:12px}
 .vp{margin-top:6px!important;font-size:15px!important}.vp.ok{color:var(--grn);font-weight:800}.vp.bad{color:var(--red);font-weight:800}
 .pcol{display:flex;flex-direction:column;gap:6px}
 .bc .srch{background:var(--bg);color:var(--roxo2);border:2px solid var(--roxo2)}
-.found{margin-top:10px}
+.found{margin-top:12px;border-radius:14px;padding:12px;border:2px solid var(--line);background:var(--bg)}
+.found>p{margin:0;font-size:16px!important;font-weight:800;color:var(--ink)!important;display:flex;align-items:center;gap:8px}
+.found.busy{background:#fff4c2;border-color:#f0b400}.found.busy>p{color:#6b4e00!important}
+.found.ok{background:#dcf7e6;border-color:#1f9d55}.found.ok>p{color:#106b37!important}
+.found.none{background:var(--bg);border-color:var(--line)}.found.none>p{color:var(--mut)!important;font-weight:700}
+.found.busy .spin{width:20px;height:20px;border-width:3px;border-color:#f0d27a;border-top-color:#b07d00}
+.found .cands:empty{display:none}
 .sugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
 .sugs small{width:100%;font-size:13px;color:var(--mut)}
 .sug{min-height:40px;font-size:14px;font-weight:700;background:var(--bg);border:2px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 12px;text-align:left;line-height:1.2}
@@ -214,6 +218,12 @@ form{display:grid;gap:12px}
 .sbtns{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;padding:0 16px;flex-wrap:wrap}
 .sbtns button{min-height:52px;font-size:17px;background:#ffffffe6;color:#1d1030;flex:1 1 120px;max-width:200px}
 .sbtns #sClose{background:#ff3b5c;color:#fff}
+#sShot{background:linear-gradient(135deg,#6d32c9,#ff4d8d)!important;color:#fff!important;flex-basis:100%!important;max-width:none!important}
+#ovScan.magic .sframe{left:7%;right:7%;top:calc(50% - 43vw);height:auto;aspect-ratio:1}
+#ovScan.magic .sline{display:none}
+#ovScan.magic .stext{top:calc(50% - 43vw - 70px)}
+.sprog{position:absolute;left:0;bottom:0;height:6px;width:0;background:#ffd23f;border-radius:0 0 12px 12px;transition:width .15s linear}
+.sframe.hold{border-color:#ffd23f}
 #ovScan.fail .sframe,#ovScan.fail .stext,#ovScan.fail .sbtns,#ovScan.fail video{display:none}
 .sfail{position:absolute;inset:auto 16px 50% 16px;transform:translateY(50%);background:#fff;color:#1d1030;border-radius:18px;padding:20px;display:grid;gap:10px;text-align:center}
 .sfail b{font:800 21px "Baloo 2",sans-serif}.sfail p{margin:0;font-size:16px}
@@ -239,6 +249,9 @@ form{display:grid;gap:12px}
 .opt{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:left;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center;font-weight:400;min-height:76px;color:var(--ink)}
 .opt svg{width:36px;height:36px;color:var(--roxo2);grid-row:span 2}
 .opt b{font-size:17px}.opt span{font-size:14px;color:var(--mut)}
+.magic{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;color:#fff;background:linear-gradient(135deg,#6d32c9,#ff4d8d);box-shadow:0 4px 12px #6d32c955}
+.magic svg{width:22px;height:22px}
+.opt.magicopt{background:linear-gradient(135deg,#f3eaff,#ffe6f0);border-color:#d9b8ff}.opt.magicopt svg{color:#ff4d8d}
 .opt.main{background:var(--roxo2);border-color:var(--roxo2);color:#fff}.opt.main svg,.opt.main span{color:#fff}
 .typ{display:block}.typ b{display:block;margin-bottom:8px}
 .miss{display:grid;gap:12px;text-align:center}
@@ -259,7 +272,7 @@ form{display:grid;gap:12px}
     </div>
     <div class="f"><label>Foto do produto</label>
       <div class="photo"><div class="pv" id="pv">Sem foto</div>
-        <div class="pcol"><button type="button" class="webbtn" id="webPhoto">Buscar foto na internet</button><button type="button" class="pickbtn alt" id="pickPhoto">Escolher / tirar foto</button><button type="button" class="aibtn" id="aiBtn" hidden>Identificar nome pela foto</button><p class="hint" id="aiMsg">A foto vale para todos os lotes do produto.</p></div></div>
+        <div class="pcol"><button type="button" class="webbtn" id="webPhoto">Buscar foto na internet</button><button type="button" class="magic" id="magicBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4h6l1.5 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5zm3 4.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM19 1l.7 1.6L21.3 3l-1.6.7L19 5.3l-.7-1.6L16.7 3l1.6-.4z"/></svg>Câmera mágica</button><button type="button" class="pickbtn alt" id="pickPhoto">Escolher / tirar foto</button><button type="button" class="aibtn" id="aiBtn" hidden>Identificar nome pela foto</button><p class="hint" id="aiMsg">A foto vale para todos os lotes do produto.</p></div></div>
       <div class="found" id="found" hidden><p class="hint" id="foundMsg"></p><div class="cands" id="cands"></div></div>
     </div>
     <div class="f"><label for="nome">Produto *</label><input id="nome" list="nomes" required autocapitalize="sentences" enterkeyhint="next" placeholder="Ex.: Refrigerante Coca-Cola 2L"><datalist id="nomes"></datalist><div class="sugs" id="sugs" hidden></div></div>
@@ -271,9 +284,9 @@ form{display:grid;gap:12px}
         <input type="hidden" id="val"></div>
       <p class="hint vp" id="valPrev">Escolha o dia, o mês e o ano que estão na embalagem.</p>
     </div>
-    <div class="row2">
+    <div>
       <div class="f"><label for="qtd">Quantidade</label><div class="stp"><button type="button" data-q="-1" aria-label="Menos">−</button><input id="qtd" type="number" inputmode="numeric" min="0" value="1"><button type="button" data-q="1" aria-label="Mais">+</button></div></div>
-      <div class="f"><label for="cat">Categoria</label><select id="cat"><option>Bebidas</option><option>Doces e salgados</option><option>Descartáveis</option><option>Balões</option><option>Embalagens</option><option>Outros</option></select></div>
+      <div class="f" hidden><label for="cat">Categoria</label><select id="cat"><option>Bebidas</option><option>Doces e salgados</option><option>Descartáveis</option><option>Balões</option><option>Embalagens</option><option>Outros</option></select></div>
     </div>
     <input type="hidden" id="loc"><input type="hidden" id="cod"><datalist id="locais"></datalist>
     <div class="f"><label for="obs">Observação</label><input id="obs" placeholder="Opcional"></div>
@@ -334,7 +347,8 @@ form{display:grid;gap:12px}
 <div class="ov" id="ovNew"><div class="sh" role="dialog" aria-modal="true" aria-labelledby="nTitle">
   <div class="shh"><h2 id="nTitle">Novo</h2><button class="x" data-close aria-label="Fechar">×</button></div>
   <div class="opts">
-    <button class="opt main" id="nScan"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 4h2v16H2zm3 0h1v16H5zm2 0h2v16H7zm3 0h1v16h-1zm2 0h3v16h-3zm4 0h1v16h-1zm2 0h1v16h-1zm2 0h2v16h-2z"/></svg><b>Ler código de barras</b><span>Fotografe o código com o celular</span></button>
+    <button class="opt main" id="nScan"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 4h2v16H2zm3 0h1v16H5zm2 0h2v16H7zm3 0h1v16h-1zm2 0h3v16h-3zm4 0h1v16h-1zm2 0h1v16h-1zm2 0h2v16h-2z"/></svg><b>Ler código de barras</b><span>Aponte a câmera para o código</span></button>
+    <button class="opt magicopt" id="nMagic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4h6l1.5 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5zm3 4.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM19 1l.7 1.6L21.3 3l-1.6.7L19 5.3l-.7-1.6L16.7 3l1.6-.4z"/></svg><b>Câmera mágica</b><span>Aponte a câmera para o produto e descubra o nome (ótimo para produtos sem código)</span></button>
     <div class="opt typ"><b>Digitar código de barras</b><div class="bc f"><input id="nCode" inputmode="numeric" enterkeyhint="search" placeholder="Ex.: 7891000241356"><button type="button" class="pickbtn" id="nGo">Buscar</button></div></div>
     <button class="opt" id="nXml"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h8l6 6v14H6zm7 1.5V9h5.5zM8 13h10v1.5H8zm0 3h10v1.5H8zm0-6h4v1.5H8z"/></svg><b>Importar XML da nota fiscal</b><span>Lê os produtos da NF-e e cadastra um por um</span></button>
     <button class="opt" id="nResume" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><b>Continuar nota</b><span id="nResumeTx"></span></button>
@@ -353,13 +367,14 @@ form{display:grid;gap:12px}
 <div class="ov" id="ovScan" aria-modal="true" role="dialog" aria-label="Leitor de código de barras">
   <div class="scanbox">
     <video id="sVid" playsinline muted autoplay></video>
-    <div class="sframe"><i class="sline"></i></div>
+    <div class="sframe"><i class="sline"></i><i class="sprog" id="sProg"></i></div>
     <p class="stext" id="sText">Aponte a câmera para o código de barras</p>
     <div class="sfail" id="sFail" hidden><b>Câmera ao vivo indisponível</b><p id="sFailTx"></p>
       <button type="button" class="pri" id="sRetry">Tentar de novo</button><button type="button" id="sFailPhoto">Ler por foto</button><button type="button" id="sFailClose">Fechar</button></div>
-    <div class="sbtns"><button type="button" id="sTorch" hidden>Lanterna</button><button type="button" id="sPhoto">Usar foto</button><button type="button" id="sClose">Cancelar</button></div>
+    <div class="sbtns"><button type="button" id="sShot" hidden>Identificar agora</button><button type="button" id="sTorch" hidden>Lanterna</button><button type="button" id="sPhoto">Usar foto</button><button type="button" id="sClose">Cancelar</button></div>
   </div>
 </div>
+<input type="file" id="magic" accept="image/*" capture="environment" hidden>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
 <input type="file" id="pic" accept="image/*" hidden>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Desfazer</button></div>
@@ -467,7 +482,7 @@ function render(){
   if(fc.value)ls=ls.filter(p=>p.categoria===fc.value);
   if(q)ls=ls.filter(p=>norm([p.nome,p.barras,...p.lots.map(x=>[x.local,x.codigo,x.obs].join(' '))].join(' ')).includes(q));
   const H=$('#home');
-  if(!act.length){H.innerHTML=`<div class="empty">Nenhum produto cadastrado ainda.<br>Toque em <b>Cadastrar produto</b> para começar.</div>`;}
+  if(!act.length){H.innerHTML=`<div class="empty">Nenhum produto cadastrado ainda.<br>Toque em <b>Novo</b> para começar.</div>`;}
   else if(!ls.length){H.innerHTML=`<div class="empty">Nada encontrado nessa busca.</div>`}
   else H.innerHTML=SECS.map(([k,t])=>{
     const ps=ls.filter(p=>p.st===k).sort((a,b)=>a.d-b.d||a.nome.localeCompare(b.nome));
@@ -521,8 +536,8 @@ function renderDet(G){
       <div class="meta"><span>Lote de ${x.criadoEm?br(x.criadoEm):'—'}</span><span>Qtd: ${esc(x.qtd)}</span>${x.baixaPor?`<span>por ${esc(x.baixaPor)}</span>`:''}</div>
       <div class="mini"><button data-a="volta" data-id="${esc(x.id)}">Desfazer: voltar para ativos</button></div></div>`).join('');
   $('#det').innerHTML=`<div class="dh"><div class="ph">${photoHTML(p)}</div>
-    <div><h2>${esc(p.nome)}</h2><p>${esc(p.categoria)}${p.barras?' · Cód. '+esc(p.barras):''}</p><div class="dl"><button class="lnk" data-a="foto">${p.foto?'Trocar foto':'Adicionar foto'}</button>${p.barras?'<button class="lnk" data-a="web">Buscar foto na internet</button>':''}</div></div></div>
-    <div class="found" id="detFound" ${detFound?'':'hidden'}><p class="hint">${esc(detFound&&detFound.msg||'')}</p><div class="cands">${(detFound&&detFound.fotos||[]).map((u,i)=>`<button class="cand" data-a="pickweb" data-i="${i}"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"></button>`).join('')}</div></div>
+    <div><h2>${esc(p.nome)}</h2><p>${p.barras?'Cód. '+esc(p.barras):''}</p><div class="dl"><button class="lnk" data-a="foto">${p.foto?'Trocar foto':'Adicionar foto'}</button>${p.barras?'<button class="lnk" data-a="web">Buscar foto na internet</button>':''}</div></div></div>
+    <div class="found ${detFound&&detFound.cls||''}" id="detFound" ${detFound?'':'hidden'}><p class="hint">${detFound&&detFound.cls==='busy'?'<span class="spin"></span>':''}${esc(detFound&&detFound.msg||'')}</p><div class="cands">${(detFound&&detFound.fotos||[]).map((u,i)=>`<button class="cand" data-a="pickweb" data-i="${i}"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"></button>`).join('')}</div></div>
     <button class="pri" style="width:100%;margin-top:12px" data-a="novo">+ Novo lote deste produto</button>
     <div class="dsec">${p.lots.length>1?`${p.lots.length} lotes na loja`:p.lots.length?'1 lote na loja':'Nenhum lote na loja'}</div>
     ${p.lots.length>1?'<p class="hint" style="margin:-4px 0 10px">Vendeu ou venceu um deles? Toque em <b>Limpar este lote</b> só naquele. Os outros continuam.</p>':''}
@@ -533,10 +548,10 @@ $('#det').onclick=async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;const G=groups(),p=G[detKey];if(!p)return;
   if(a==='novo'){openForm({nome:p.nome,barras:p.barras,categoria:p.categoria},null);return}
   if(a==='foto'){photoFor=detKey;$('#pic').value='';$('#pic').click();return}
-  if(a==='web'){detFound={msg:'Procurando na internet…',fotos:[]};renderDet();
-    try{const r=await run('buscarCodigo',p.barras);detFound={msg:r.fotos.length?`Fotos encontradas (${r.fontes.join(', ')}). Toque na que quer usar:`:'Nenhuma foto encontrada na internet para esse código. Use "Trocar foto" para tirar uma.',fotos:r.fotos}}catch(err){detFound={msg:'Não foi possível pesquisar agora.',fotos:[]}}
+  if(a==='web'){detFound={cls:'busy',msg:'Procurando a foto na internet…',fotos:[]};renderDet();
+    try{const r=await run('buscarCodigo',p.barras);detFound=r.fotos.length?{cls:'ok',msg:'✓ Encontrado! Escolha a foto mais adequada:',fotos:r.fotos}:{cls:'none',msg:'Nenhuma foto encontrada na internet para esse código. Use "Trocar foto" para tirar uma.',fotos:[]}}catch(err){detFound={cls:'none',msg:'Não foi possível pesquisar agora.',fotos:[]}}
     renderDet();return}
-  if(a==='pickweb'){const u=detFound&&detFound.fotos[+b.dataset.i];if(!u)return;detFound={msg:'Salvando foto…',fotos:[]};renderDet();
+  if(a==='pickweb'){const u=detFound&&detFound.fotos[+b.dataset.i];if(!u)return;detFound={cls:'busy',msg:'Salvando a foto…',fotos:[]};renderDet();
     try{const pr=await run('salvarFotoUrl',detKey,u,{nome:p.nome,barras:p.barras,categoria:p.categoria});cat[pr.id]=pr;detFound=null;render();toast('Foto salva',null)}catch(err){detFound=null;renderDet();toast('Não foi possível salvar essa foto. Tente outra.',null)}
     return}
   const it=items.find(x=>x.id===b.dataset.id);if(!it)return;
@@ -786,21 +801,50 @@ const fixCase=s=>/[a-zà-ú]/.test(s)?s:nice(s);
 function markCand(i){document.querySelectorAll('#cands .cand').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
 async function lookup(code,fromQueue){
   code=String(code||'').replace(/\D/g,'');
-  if(!code){$('#foundMsg').textContent='Digite ou leia o código de barras primeiro.';$('#found').hidden=false;return}
+  if(!code){fstate('none','Digite ou leia o código de barras primeiro.');return}
   const seq=++lookSeq;$('#found').hidden=false;$('#cands').innerHTML='';
-  $('#foundMsg').innerHTML='<span class="spin"></span>Procurando o produto na internet…';
-  let r;try{r=await run('buscarCodigo',code)}catch(err){if(seq!==lookSeq)return;$('#foundMsg').textContent='Não foi possível pesquisar agora. Tente de novo em instantes.';return}
+  fstate('busy','<span class="spin"></span>Procurando o produto na internet…',true);
+  let r;try{r=await run('buscarCodigo',code)}catch(err){if(seq!==lookSeq)return;fstate('none','Não foi possível pesquisar agora. Tente de novo em instantes.');return}
   if(seq!==lookSeq)return;
   lastFound=r.fotos||[];
   if(r.nome){$('#nome').value=fixCase(r.nome).slice(0,120);updWeb()}
   renderSugs(r.sugestoes||[]);
   if(r.categoria&&[...$('#cat').options].some(o=>o.value===r.categoria))$('#cat').value=r.categoria;
-  if(!r.nome&&!lastFound.length){$('#foundMsg').textContent=(r.aviso?r.aviso+' ':'')+'Produto não encontrado na internet. Digite o nome e tire uma foto.';if(!fromQueue)$('#scanMsg').textContent=`Código ${code} não encontrado na internet.`;return}
+  if(!r.nome&&!lastFound.length){fstate('none',(r.aviso?r.aviso+' ':'')+'Produto não encontrado na internet. Digite o nome e tire uma foto.');if(!fromQueue)$('#scanMsg').textContent=`Código ${code} não encontrado na internet.`;return}
   $('#scanMsg').textContent=r.nome?(r.nomeIncerto?`Nome sugerido pela busca do Google: confira e corrija se precisar.`:`Encontrado: confira o nome e escolha a foto.`):`Código ${code}: só fotos encontradas. Digite o nome.`;
-  $('#foundMsg').textContent=lastFound.length?`Fotos encontradas (${r.fontes.join(', ')}). Toque na que quer usar:`:'Nome encontrado, mas sem foto na internet. Tire uma foto do produto.';
+  if(lastFound.length)fstate('ok','✓ Encontrado! Escolha a foto mais adequada:');else fstate('none','Nome encontrado, mas sem foto na internet. Tire uma foto do produto.');
   $('#cands').innerHTML=lastFound.map((u,i)=>`<button type="button" class="cand" data-i="${i}" aria-pressed="false"><img src="${esc(u)}" alt="Foto ${i+1}" referrerpolicy="no-referrer"></button>`).join('');
   if(lastFound.length&&!pendingPhoto)pickCand(0);
 }
+/* ---------- câmera mágica (Google Lens) ---------- */
+let magicFromNew=false;
+$('#nMagic').onclick=()=>startMagic(true);
+$('#magicBtn').onclick=()=>startMagic(false);
+$('#magic').onchange=async e=>{
+  let f=e.target.files&&e.target.files[0];if(!f)return;
+  f=await cropOpen(f);if(!f)return;
+  if(magicFromNew){hideOv('#ovNew');openForm(null,null,true)}
+  magicFrom(f);
+};
+function candsHTML(list){return list.map((u,i)=>`<button type="button" class="cand" data-i="${i}" aria-pressed="false"><img src="${esc(u)}" alt="Foto ${i+1}" referrerpolicy="no-referrer"></button>`).join('')}
+async function magicFrom(f){
+  pendingPhoto=f;pendingUrl=null;$('#pv').innerHTML=`<img src="${URL.createObjectURL(f)}" alt="">`;
+  const seq=++lookSeq;$('#cands').innerHTML='';$('#sugs').hidden=true;
+  fstate('busy','<span class="spin"></span>Câmera mágica: procurando o produto pela foto…',true);
+  setTimeout(()=>$('#found').scrollIntoView({behavior:'smooth',block:'center'}),80);
+  let r;
+  try{const cv=await shrink(f,900);r=await run('cameraMagica',cv.toDataURL('image/jpeg',.82))}
+  catch(err){if(seq!==lookSeq)return;fstate('none','Não foi possível pesquisar agora. Tente de novo em instantes.');return}
+  if(seq!==lookSeq)return;
+  lastFound=r.fotos||[];
+  if(!r.nome&&!lastFound.length){fstate('none',(r.aviso?r.aviso+' ':'')+'Não reconheci esse produto. Tente outra foto, de frente e com boa luz, ou digite o nome.');return}
+  if(r.nome){$('#nome').value=fixCase(r.nome).slice(0,120);updWeb()}
+  if(r.categoria&&[...$('#cat').options].some(o=>o.value===r.categoria))$('#cat').value=r.categoria;
+  renderSugs(r.sugestoes||[]);
+  $('#cands').innerHTML=candsHTML(lastFound);
+  fstate('ok',lastFound.length?'✓ Encontrado! Confira o nome. Sua foto já está escolhida, mas pode trocar por uma destas:':'✓ Nome encontrado! Confira antes de salvar.');
+}
+function fstate(cls,msg,html){const f=$('#found');f.hidden=false;f.className='found '+cls;html?($('#foundMsg').innerHTML=msg):($('#foundMsg').textContent=msg)}
 function renderSugs(list){
   const box=$('#sugs');list=(list||[]).map(s=>fixCase(String(s)).slice(0,120)).filter(Boolean);
   if(list.length<2){box.hidden=true;box.innerHTML='';return}
@@ -853,18 +897,20 @@ function scanFail(err){
   $('#sFailTx').textContent=why;$('#sFail').hidden=false;
   $('#ovScan').classList.add('on','fail');document.body.classList.add('lock');
 }
-$('#sRetry').onclick=()=>{$('#ovScan').classList.remove('on','fail');$('#sFail').hidden=true;startScan(scanTarget)};
-$('#sFailPhoto').onclick=()=>{$('#ovScan').classList.remove('on','fail');$('#sFail').hidden=true;if(!document.querySelector('.ov.on'))document.body.classList.remove('lock');photoScan()};
+$('#sRetry').onclick=()=>{$('#ovScan').classList.remove('on','fail');$('#sFail').hidden=true;lastMode==='magic'?startMagic(magicFromNew):startScan(scanTarget)};
+$('#sFailPhoto').onclick=()=>{$('#ovScan').classList.remove('on','fail');$('#sFail').hidden=true;if(!document.querySelector('.ov.on'))document.body.classList.remove('lock');lastMode==='magic'?($('#magic').value='',$('#magic').click()):photoScan()};
 $('#sFailClose').onclick=()=>{$('#ovScan').classList.remove('on','fail');$('#sFail').hidden=true;if(!document.querySelector('.ov.on'))document.body.classList.remove('lock')};
 /* ---------- leitor ao vivo pela câmera ---------- */
 let live=null;
 const FORMATS=['ean_13','ean_8','upc_a','upc_e','code_128','itf'];
-async function liveScan(){
+async function liveScan(mode){
+  mode=mode||'code';lastMode=mode;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('sem camera');
   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
   const v=$('#sVid');v.srcObject=stream;
-  live={stream,stop:false,busy:false};
-  $('#sText').textContent='Aponte a câmera para o código de barras';$('.sframe').classList.remove('ok');
+  live={stream,stop:false,busy:false,mode,t0:Date.now(),prev:null,since:0};
+  $('#ovScan').classList.toggle('magic',mode==='magic');$('#sShot').hidden=mode!=='magic';$('#sProg').style.width='0';
+  $('#sText').textContent=mode==='magic'?'Aponte para o produto e segure firme':'Aponte a câmera para o código de barras';$('.sframe').classList.remove('ok','hold');
   $('#ovScan').classList.add('on');document.body.classList.add('lock');
   try{await v.play()}catch(e){}
   const tr=stream.getVideoTracks()[0];let caps={};try{caps=tr.getCapabilities?tr.getCapabilities():{}}catch(e){}
@@ -885,12 +931,38 @@ async function liveScan(){
       }catch(e){}
       live.busy=false;
       if(code&&live&&!live.stop){found(code);return}
+      if(live&&live.mode==='magic'&&!live.stop&&steady(v)){magicShot();return}
     }
     setTimeout(tick,det?120:200);
   };
   tick();
 }
-function stopLive(){if(!live)return;live.stop=true;try{live.stream.getTracks().forEach(t=>t.stop())}catch(e){}$('#sVid').srcObject=null;live=null;$('#ovScan').classList.remove('on','fail');if(!document.querySelector('.ov.on'))document.body.classList.remove('lock')}
+let lastMode='code';
+const sc=document.createElement('canvas');sc.width=sc.height=24;const scx=sc.getContext('2d',{willReadFrequently:true});
+function steady(v){
+  const now=Date.now();if(now-live.t0<1200)return false;
+  scx.drawImage(v,0,0,24,24);const d=scx.getImageData(0,0,24,24).data,g=new Float32Array(576);let mean=0;
+  for(let i=0;i<576;i++){g[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;mean+=g[i]}mean/=576;
+  let vari=0;for(let i=0;i<576;i++)vari+=(g[i]-mean)**2;vari/=576;
+  let diff=99;if(live.prev){diff=0;for(let i=0;i<576;i++)diff+=Math.abs(g[i]-live.prev[i]);diff/=576}
+  live.prev=g;
+  if(diff<7&&vari>60&&mean>25){if(!live.since)live.since=now}else live.since=0;
+  const held=live.since?now-live.since:0,pct=Math.min(100,held/1500*100);
+  $('#sProg').style.width=pct+'%';$('.sframe').classList.toggle('hold',held>0);
+  $('#sText').textContent=held>0?'Segure firme…':'Aponte para o produto e segure firme';
+  return held>=1500;
+}
+function magicShot(){
+  if(!live)return;const v=$('#sVid'),W=v.videoWidth,H=v.videoHeight;if(!W)return;
+  const s=Math.round(Math.min(W,H)*.86),c=document.createElement('canvas');c.width=c.height=Math.min(1000,s);
+  c.getContext('2d').drawImage(v,(W-s)/2,(H-s)/2,s,s,0,0,c.width,c.height);
+  $('.sframe').classList.add('ok');$('#sText').textContent='Foto capturada!';$('#sProg').style.width='100%';
+  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}beep();
+  c.toBlob(b=>{setTimeout(()=>{stopLive();if(magicFromNew){hideOv('#ovNew');openForm(null,null,true)}magicFrom(b)},200)},'image/jpeg',.9);
+}
+$('#sShot').onclick=()=>magicShot();
+function startMagic(fromNew){magicFromNew=fromNew;scanTarget=fromNew?'new':'form';liveScan('magic').catch(err=>scanFail(err))}
+function stopLive(){if(!live)return;live.stop=true;try{live.stream.getTracks().forEach(t=>t.stop())}catch(e){}$('#sVid').srcObject=null;live=null;$('#ovScan').classList.remove('on','fail','magic');if(!document.querySelector('.ov.on'))document.body.classList.remove('lock')}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=1400;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.12)}catch(e){}}
 function found(code){
   $('.sframe').classList.add('ok');$('#sText').textContent='Código '+code;
@@ -898,7 +970,7 @@ function found(code){
   setTimeout(()=>{stopLive();handleCode(code)},250);
 }
 $('#sClose').onclick=()=>stopLive();
-$('#sPhoto').onclick=()=>{stopLive();photoScan()};
+$('#sPhoto').onclick=()=>{const m=lastMode;stopLive();m==='magic'?($('#magic').value='',$('#magic').click()):photoScan()};
 $('#sTorch').onclick=async()=>{if(!live)return;live.torch=!live.torch;try{await live.stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:live.torch}]})}catch(e){}};
 $('#scanForm').onclick=()=>startScan('form');
 $('#scanTop').onclick=$('#scanBot').onclick=()=>startScan('top');
