@@ -194,6 +194,10 @@ form{display:grid;gap:12px}
 .pcol{display:flex;flex-direction:column;gap:6px}
 .bc .srch{background:var(--bg);color:var(--roxo2);border:2px solid var(--roxo2)}
 .found{margin-top:10px}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.sugs small{width:100%;font-size:13px;color:var(--mut)}
+.sug{min-height:40px;font-size:14px;font-weight:700;background:var(--bg);border:2px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 12px;text-align:left;line-height:1.2}
+.sug[aria-pressed=true]{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 12%,var(--card))}
 .crop{display:flex;flex-direction:column;gap:12px}
 .scanbox{position:relative;width:100%;height:100%;overflow:hidden}
 .scanbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -253,7 +257,7 @@ form{display:grid;gap:12px}
         <div class="pcol"><button type="button" class="webbtn" id="webPhoto">Buscar foto na internet</button><button type="button" class="pickbtn alt" id="pickPhoto">Escolher / tirar foto</button><button type="button" class="aibtn" id="aiBtn" hidden>Identificar nome pela foto</button><p class="hint" id="aiMsg">A foto vale para todos os lotes do produto.</p></div></div>
       <div class="found" id="found" hidden><p class="hint" id="foundMsg"></p><div class="cands" id="cands"></div></div>
     </div>
-    <div class="f"><label for="nome">Produto *</label><input id="nome" list="nomes" required autocapitalize="sentences" enterkeyhint="next" placeholder="Ex.: Refrigerante Coca-Cola 2L"><datalist id="nomes"></datalist></div>
+    <div class="f"><label for="nome">Produto *</label><input id="nome" list="nomes" required autocapitalize="sentences" enterkeyhint="next" placeholder="Ex.: Refrigerante Coca-Cola 2L"><datalist id="nomes"></datalist><div class="sugs" id="sugs" hidden></div></div>
     <div class="f"><label for="val">Data de validade *</label><input id="val" type="date" required>
     </div>
     <div class="row2">
@@ -400,10 +404,30 @@ async function del(c,id){
     else{delete cat[id];render();await run('excluirProduto',id)}
   }finally{busy--}
 }
+/* ---------- fila de envio (salva em segundo plano, guarda se cair a internet) ---------- */
+let pend=[];try{pend=JSON.parse(lsGet('val_pend')||'[]')}catch(e){pend=[]}
+function savePend(){try{localStorage.setItem('val_pend',JSON.stringify(pend))}catch(e){try{localStorage.setItem('val_pend',JSON.stringify(pend.map(t=>t.foto&&t.foto.data?{...t,foto:null}:t)))}catch(e2){}}}
+let flushing=false,okMsg='Conectado à planilha — a equipe toda vê as mesmas validades.';
+function setSync(n,err){$('#status').textContent=n?(err?`Sem conexão: ${n} cadastro${n>1?'s':''} guardado${n>1?'s':''} no celular. Tentando enviar de novo…`:`Salvando ${n} cadastro${n>1?'s':''} na planilha…`):okMsg}
+async function flush(){
+  if(flushing)return;flushing=true;busy++;let fail=false;
+  try{
+    while(pend.length){
+      setSync(pend.length);const t=pend[0];
+      try{const r=await run('salvarCadastro',t.lote,t.produto,t.foto);
+        if(r&&r.produto&&r.produto.id){cat[r.produto.id]=r.produto;if(r.produto.fotoErro)toast('A validade foi salva, mas a foto escolhida não pôde ser baixada. Escolha outra.',null)}
+        pend.shift();savePend();render();
+      }catch(err){fail=true;setSync(pend.length,true);break}
+    }
+  }finally{busy--;flushing=false;if(!pend.length)setSync(0)}
+  if(fail)setTimeout(flush,8000);
+}
+window.addEventListener('online',()=>flush());
 async function load(first){
   if(busy)return;
-  try{const d=await run('getData');if(busy)return;items=d.lotes;cat=d.produtos;
-    $('#status').textContent='Conectado à planilha — a equipe toda vê as mesmas validades.';render()}
+  if(pend.length){flush();return}
+  try{const d=await run('getData');if(busy||pend.length)return;items=d.lotes;cat=d.produtos;
+    setSync(0);render()}
   catch(err){$('#status').textContent=first?'Não foi possível abrir a planilha: '+(err&&err.message||err):'Sem conexão no momento. Tentando de novo…'}
 }
 
@@ -510,13 +534,12 @@ $('#det').onclick=async e=>{
   if(a==='cancel'){clearId=null;renderDet();return}
   clearId=null;
   if(a==='edit'){openForm(it,it.id);return}
-  if(a==='del'){if(askId!==it.id){askId=it.id;renderDet();return}askId=null;const copy={...it};try{await del('produtos',it.id);toast('Lote excluído',()=>put('produtos',copy))}catch(err){toast('Não foi possível excluir.',null)}return}
+  if(a==='del'){if(askId!==it.id){askId=it.id;renderDet();return}askId=null;const copy={...it};del('produtos',it.id).catch(()=>toast('Não foi possível excluir na planilha. Verifique a internet.',null));toast('Lote excluído',()=>put('produtos',copy));return}
   const before={...it};
   const nx=a==='volta'?(({baixa,baixaEm,baixaPor,...r})=>r)(it):{...it,baixa:a,baixaEm:ymd(new Date()),baixaPor:who.value||''};
   const rest=p.lots.filter(x=>x.id!==it.id);
-  try{await put('produtos',nx);
-    toast(a==='volta'?'Lote voltou para a loja':`Lote de ${br(it.validade)} limpo (${a==='Vendido'?'vendido':'venceu'}).${rest.length?` Próximo vence em ${br(rest[0].validade)}.`:''}`,()=>put('produtos',before))}
-  catch(err){toast('Não foi possível salvar.',null)}
+  put('produtos',nx).catch(()=>toast('Não foi possível salvar na planilha. Verifique a internet e tente de novo.',null));
+  toast(a==='volta'?'Lote voltou para a loja':`Lote de ${br(it.validade)} limpo (${a==='Vendido'?'vendido':'venceu'}).${rest.length?` Próximo vence em ${br(rest[0].validade)}.`:''}`,()=>put('produtos',before));
 };
 
 /* ---------- photos ---------- */
@@ -660,7 +683,7 @@ $('#cOk').onclick=()=>{if(!crop)return;const c=document.createElement('canvas');
 /* ---------- form ---------- */
 function setPv(url){const s=safeImg(url);$('#pv').innerHTML=s?`<img src="${esc(s)}" alt="">`:'Sem foto'}
 function fillForm(pre,id){
-  editId=id;pendingPhoto=null;pendingUrl=null;lookSeq++;$('#found').hidden=true;$('#cands').innerHTML='';$('#frm').reset();$('#qtd').value=1;
+  editId=id;pendingPhoto=null;pendingUrl=null;lookSeq++;$('#found').hidden=true;$('#cands').innerHTML='';$('#sugs').hidden=true;$('#sugs').innerHTML='';$('#frm').reset();$('#qtd').value=1;
   $('#scanMsg').textContent='Toque em "Ler" e fotografe o código. Leitor USB também funciona.';
   $('#aiMsg').textContent='A foto vale para todos os lotes do produto.';
   if(pre){$('#nome').value=pre.nome||'';$('#bar').value=pre.barras||'';if(pre.categoria)$('#cat').value=pre.categoria;$('#loc').value=pre.local||'';
@@ -703,17 +726,19 @@ $('#frm').onsubmit=async e=>{
   const it={...(old||{}),id:editId||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),nome,barras,validade:val,qtd:Math.max(0,+$('#qtd').value||0),categoria:$('#cat').value,local:$('#loc').value.trim(),codigo:$('#cod').value.trim(),obs:$('#obs').value.trim()};
   if(!old){it.por=who.value||'';it.criadoEm=ymd(new Date())}
   const key=keyOf(it),base={nome,barras,categoria:it.categoria};
-  const btn=$('#saveBtn');btn.disabled=true;btn.textContent='Salvando…';
-  try{
-    await put('produtos',it);
-    if(pendingPhoto)await setPhoto(key,pendingPhoto,base);
-    else if(pendingUrl){try{const pr=await run('salvarFotoUrl',key,pendingUrl,base);cat[pr.id]=pr;render()}catch(e){toast('Validade salva, mas a foto escolhida não pôde ser baixada.',null)}}
-    else{const c=cat[key];if(!c||c.nome!==nome||c.categoria!==it.categoria||(barras&&c.barras!==barras))await put('catalogo',{...(c||{}),id:key,...base})}
-    lsSet('val_lastcat',it.categoria);lsSet('val_lastloc',it.local);
-    if(queue&&!old){queue.done++;nextQueue();}
-    else{closeOv('#ovForm');toast(old?'Alterações salvas':'Validade cadastrada',null);}
-  }catch(err){toast('Não foi possível salvar. Tente de novo.',null)}
-  btn.disabled=false;if(!queue)btn.textContent=editId?'Salvar alterações':'Salvar';
+  const btn=$('#saveBtn');btn.disabled=true;
+  let foto=null;
+  try{if(pendingPhoto){const cv=await shrink(pendingPhoto,900);foto={data:cv.toDataURL('image/jpeg',.82)}}else if(pendingUrl)foto={url:pendingUrl}}catch(err){}
+  const c=cat[key];let produto=null;
+  if(foto||!c||c.nome!==nome||c.categoria!==it.categoria||(barras&&c.barras!==barras)){const{foto:_f,...resto}=c||{};produto={...resto,id:key,...base}}
+  // mostra na hora; a planilha é atualizada em segundo plano
+  const i=items.findIndex(x=>x.id===it.id);i<0?items.push(it):items[i]=it;
+  if(produto)cat[key]={...(c||{}),...produto,...(foto?{foto:foto.data||foto.url}:{})};
+  pend.push({lote:it,produto,foto});savePend();render();flush();
+  lsSet('val_lastcat',it.categoria);
+  btn.disabled=false;
+  if(queue&&!old){queue.done++;nextQueue();}
+  else{closeOv('#ovForm');toast(old?'Alterações salvas':'Validade cadastrada',null);if(!queue)btn.textContent='Salvar';}
 };
 
 /* ---------- pesquisa na internet (Open Food Facts / Cosmos) ---------- */
@@ -728,7 +753,8 @@ async function lookup(code,fromQueue){
   let r;try{r=await run('buscarCodigo',code)}catch(err){if(seq!==lookSeq)return;$('#foundMsg').textContent='Não foi possível pesquisar agora. Tente de novo em instantes.';return}
   if(seq!==lookSeq)return;
   lastFound=r.fotos||[];
-  if(r.nome&&(!fromQueue||true)){$('#nome').value=fixCase(r.nome).slice(0,120);updWeb()}
+  if(r.nome){$('#nome').value=fixCase(r.nome).slice(0,120);updWeb()}
+  renderSugs(r.sugestoes||[]);
   if(r.categoria&&[...$('#cat').options].some(o=>o.value===r.categoria))$('#cat').value=r.categoria;
   if(!r.nome&&!lastFound.length){$('#foundMsg').textContent=(r.aviso?r.aviso+' ':'')+'Produto não encontrado na internet. Digite o nome e tire uma foto.';if(!fromQueue)$('#scanMsg').textContent=`Código ${code} não encontrado na internet.`;return}
   $('#scanMsg').textContent=r.nome?(r.nomeIncerto?`Nome sugerido pela busca do Google: confira e corrija se precisar.`:`Encontrado: confira o nome e escolha a foto.`):`Código ${code}: só fotos encontradas. Digite o nome.`;
@@ -736,6 +762,14 @@ async function lookup(code,fromQueue){
   $('#cands').innerHTML=lastFound.map((u,i)=>`<button type="button" class="cand" data-i="${i}" aria-pressed="false"><img src="${esc(u)}" alt="Foto ${i+1}" referrerpolicy="no-referrer"></button>`).join('');
   if(lastFound.length&&!pendingPhoto)pickCand(0);
 }
+function renderSugs(list){
+  const box=$('#sugs');list=(list||[]).map(s=>fixCase(String(s)).slice(0,120)).filter(Boolean);
+  if(list.length<2){box.hidden=true;box.innerHTML='';return}
+  const cur=$('#nome').value;
+  box.innerHTML='<small>Não é esse? Toque no nome certo:</small>'+list.map((s,i)=>`<button type="button" class="sug" data-i="${i}" aria-pressed="${s===cur}">${esc(s)}</button>`).join('');
+  box.hidden=false;box._list=list;
+}
+$('#sugs').onclick=e=>{const b=e.target.closest('.sug');if(!b)return;const s=$('#sugs')._list[+b.dataset.i];$('#nome').value=s;document.querySelectorAll('#sugs .sug').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 function pickCand(i){const u=lastFound[i];if(!u)return;pendingUrl=u;pendingPhoto=null;markCand(i);$('#pv').innerHTML=`<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">`}
 $('#cands').onclick=e=>{const b=e.target.closest('.cand');if(b)pickCand(+b.dataset.i)};
 $('#srchBtn').onclick=()=>lookup($('#bar').value,false);
